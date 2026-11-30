@@ -557,6 +557,20 @@ class Project(AbstractContextManager["Project"]):
                 (status.value, error, task_id),
             )
 
+    def update_task_payload(self, task_id: str, **values: object) -> None:
+        row = self.connection.execute(
+            "SELECT payload_json FROM tasks WHERE id = ?", (task_id,)
+        ).fetchone()
+        if row is None:
+            raise KeyError(task_id)
+        payload = json.loads(row[0])
+        payload.update(values)
+        with self.connection:
+            self.connection.execute(
+                "UPDATE tasks SET payload_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                (json.dumps(payload, ensure_ascii=False), task_id),
+            )
+
     def complete_batch(self, task_id: str, batch_index: int, result: dict) -> None:
         with self.connection:
             self.connection.execute(
@@ -593,6 +607,14 @@ class Project(AbstractContextManager["Project"]):
         result = dict(row)
         result["payload"] = json.loads(result.pop("payload_json"))
         return result
+
+    def latest_transcription_model(self) -> str | None:
+        row = self.connection.execute(
+            """SELECT payload_json FROM tasks WHERE kind = ? AND status = ?
+               ORDER BY updated_at DESC, rowid DESC LIMIT 1""",
+            (TaskKind.TRANSCRIBE.value, TaskStatus.COMPLETED.value),
+        ).fetchone()
+        return json.loads(row[0]).get("model_id") if row else None
 
 
 def quick_file_fingerprint(path: Path, block_size: int = 1024 * 1024) -> str:

@@ -34,18 +34,18 @@ class BatchOperationDialog(QDialog):
 
         explanation = QLabel(
             "勾选要处理的文件。勾选文件夹会选择整个文件夹，之后仍可取消其中单个文件。"
+            "开始识别时，是否缓存情绪参考跟随主界面的复选框。"
         )
         explanation.setWordWrap(True)
 
         operation_row = QHBoxLayout()
         operation_row.addWidget(QLabel("要执行的操作："))
         self.operation_combo = QComboBox()
-        self.operation_combo.addItem("转文字", "transcribe")
+        self.operation_combo.addItem("开始识别", "transcribe")
         self.operation_combo.addItem("翻译已有字幕", "translate")
-        self.operation_combo.addItem("SoVITS 改配音（暂未实现）", "sovits")
-        sovits_item = self.operation_combo.model().item(2)
-        if sovits_item:
-            sovits_item.setEnabled(False)
+        self.operation_combo.addItem("检查本地中文 SRT", "import_local_translation")
+        self.operation_combo.addItem("SoVITS 改配音", "dub")
+        self.operation_combo.addItem("批量合并配音", "merge_dub")
         operation_row.addWidget(self.operation_combo, 1)
 
         self.tree = QTreeWidget()

@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from voice_subtitle_translator import APP_NAME
@@ -13,6 +14,7 @@ from voice_subtitle_translator.logging_utils import configure_logging
 from voice_subtitle_translator.paths import (
     AppPaths,
     PortableDirectoryError,
+    bundled_resource,
     configure_library_environment,
 )
 
@@ -31,6 +33,7 @@ def main() -> int:
         return cli_main(arguments)
     application = QApplication(sys.argv)
     application.setApplicationName(APP_NAME)
+    application.setWindowIcon(QIcon(str(bundled_resource("assets/app_icon.ico"))))
     paths = AppPaths.discover()
     try:
         paths.ensure()

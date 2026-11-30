@@ -14,8 +14,13 @@ class WorkerCrashedError(RuntimeError):
 
 
 class WorkerClient:
-    def __init__(self, *, cwd: Path) -> None:
-        if getattr(sys, "frozen", False):
+    def __init__(
+        self, *, cwd: Path, command: list[str] | None = None,
+        env_overrides: dict[str, str] | None = None, log_name: str = "worker-stderr.log",
+    ) -> None:
+        if command is not None:
+            command = list(command)
+        elif getattr(sys, "frozen", False):
             console_worker = Path(sys.executable).resolve().with_name("vst-cli.exe")
             executable = console_worker if console_worker.is_file() else Path(sys.executable)
             command = [str(executable), "--worker"]
@@ -25,10 +30,8 @@ class WorkerClient:
         log_directory = data_root / "logs"
         log_directory.mkdir(parents=True, exist_ok=True)
         environment = os.environ.copy()
-        gpu_bin = data_root / "gpu-runtime" / "cuda-12.9" / "bin"
-        if gpu_bin.is_dir():
-            environment["PATH"] = f"{gpu_bin}{os.pathsep}{environment.get('PATH', '')}"
-        self._stderr = (log_directory / "worker-stderr.log").open("a", encoding="utf-8")
+        environment.update(env_overrides or {})
+        self._stderr = (log_directory / log_name).open("a", encoding="utf-8")
         self._process = subprocess.Popen(
             command,
             cwd=cwd,
@@ -69,6 +72,7 @@ class WorkerClient:
                 self._process.wait(timeout=5)
             except Exception:
                 self._process.kill()
+                self._process.wait(timeout=5)
         for stream in (self._process.stdin, self._process.stdout):
             if stream:
                 stream.close()

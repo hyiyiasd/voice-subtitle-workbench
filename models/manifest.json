@@ -421,6 +421,258 @@
           "size_bytes": 1068114
         }
       ]
+    },
+    {
+      "id": "anime-whisper-ct2-fp16",
+      "display_name": "Anime Whisper（日语 ASMR / Galgame）",
+      "source": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16",
+      "version": "8ad0b0053dd0af6e108eea290e6f50a3aea49008",
+      "license": "MIT",
+      "size_bytes": 1516856357,
+      "languages": [
+        "ja"
+      ],
+      "recommended_vram_mb": 4500,
+      "runtime": "ctranslate2",
+      "task_type": "asr",
+      "downloadable": true,
+      "download_mirrors": [
+        "https://hf-mirror.com/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008"
+      ],
+      "recommendation": "日语表演音声、气声与成人 ASMR；主动下载",
+      "description": "基于 Kotoba-Whisper v2，在约 5300 小时 Galgame 表演音声上微调的日语识别模型。这里提供社区 CTranslate2 FP16 转换版，适合 GPU 识别日语台词及可辨识的语气词。与翻译模型不同，它读取音频并生成日语原文，不会直接生成中文字幕。",
+      "note": "作者明确要求不使用 initial_prompt；SRT 切段和时间轴仍需验证。不会自动下载、应用或替换当前模型。",
+      "artifacts": [
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/added_tokens.json",
+          "relative_path": "added_tokens.json",
+          "size_bytes": 34648,
+          "sha256": "3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0"
+        },
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/config.json",
+          "relative_path": "config.json",
+          "size_bytes": 2394,
+          "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9"
+        },
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/generation_config.json",
+          "relative_path": "generation_config.json",
+          "size_bytes": 3898,
+          "sha256": "4e5bccc702f2322fcb497967cff54f890dcb3053c2993884e44313655fa951e0"
+        },
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/model.bin",
+          "relative_path": "model.bin",
+          "size_bytes": 1512927867,
+          "sha256": "3a20db4ea35c80e0e4302565560de93af7191b24c9e4dcfa67411ce33bc67d7e"
+        },
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/normalizer.json",
+          "relative_path": "normalizer.json",
+          "size_bytes": 52666,
+          "sha256": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd"
+        },
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/preprocessor_config.json",
+          "relative_path": "preprocessor_config.json",
+          "size_bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/special_tokens_map.json",
+          "relative_path": "special_tokens_map.json",
+          "size_bytes": 2186,
+          "sha256": "baea4ea09372eb4fca86b4e4346139fd73cb807d5087e9de0948e971739c3e74"
+        },
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/tokenizer.json",
+          "relative_path": "tokenizer.json",
+          "size_bytes": 2481381,
+          "sha256": "f70c9740a90657b489cf05b0fa0605c1d497db542f11a70a8cc80a025c94c7d8"
+        },
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/tokenizer_config.json",
+          "relative_path": "tokenizer_config.json",
+          "size_bytes": 282863,
+          "sha256": "c86c7398ba7f81f784569ea0ae165e252c4a006acc56906f04e5ee3300cf043e"
+        },
+        {
+          "url": "https://huggingface.co/quantumcookie/anime-whisper-ct2-fp16/resolve/8ad0b0053dd0af6e108eea290e6f50a3aea49008/vocabulary.json",
+          "relative_path": "vocabulary.json",
+          "size_bytes": 1068114,
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        }
+      ]
+    },
+    {
+      "id": "qwen3-asr-ja-anime",
+      "display_name": "Qwen3-ASR 1.7B 日语 Anime/Galgame（GPU / CTC 对齐）",
+      "source": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf",
+      "version": "368788ce95dbd10fc47717442cd5bb63a0e00769",
+      "license": "Apache-2.0 / 上游数据条款",
+      "size_bytes": 4103679189,
+      "languages": [
+        "ja"
+      ],
+      "recommended_vram_mb": 8000,
+      "runtime": "transformers-qwen3-asr",
+      "task_type": "asr",
+      "downloadable": true,
+      "download_mirrors": [
+        "https://hf-mirror.com/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769"
+      ],
+      "recommendation": "日语动漫/音声识别；独立 CUDA BF16 推理及 CTC 字符级对齐",
+      "description": "日语 Anime/Galgame 领域的 Qwen3-ASR 1.7B 微调模型，使用完整 BF16 权重，并附带专用的非语言发声 CTC v3 对齐头。用途是从日语音频识别日语原文，不是 ASMR-Qwen3.5 翻译大模型。独立子进程离线推理，按测得的字符时间生成字幕；无法对齐时明确提示并保留片段级时间戳。",
+      "note": "需要 data/runtime/qwen3-asr 独立 PyTorch CUDA 12.8 / Transformers 5.15 环境。安装脚本为 scripts/install_qwen3_asr.ps1；不会重新下载权重，也不修改 Whisper、翻译或配音环境。RTX 5070 使用 BF16，不套用 Whisper INT8；任务结束或强制暂停时退出工作进程释放显存。作者模型效果仍需按实际音频验证。",
+      "artifacts": [
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/chat_template.jinja",
+          "relative_path": "chat_template.jinja",
+          "size_bytes": 1700,
+          "sha256": "59ff8563b9a891c1c3e6a4caf0cb47c9aaddb541bd5b4bcd37a25e9c592be749"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/config.json",
+          "relative_path": "config.json",
+          "size_bytes": 2399,
+          "sha256": "117ac8e63e2af7cae3665e5a632d6eb03f5f384915519ceb6403c15ec6533f63"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/ctc_aligner_jav_vocalisation_v3.pt",
+          "relative_path": "ctc_aligner_jav_vocalisation_v3.pt",
+          "size_bytes": 15984335,
+          "sha256": "ba0dccd49458ccf4a5f81ab2e433763c5a5d23fbfe5711f682301932c5dd968c"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/generation_config.json",
+          "relative_path": "generation_config.json",
+          "size_bytes": 165,
+          "sha256": "9939fc9388b79bd70757f938b87381e817173d6a6158f5af6506c0b73e775c3c"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/model-00001-of-00006.safetensors",
+          "relative_path": "model-00001-of-00006.safetensors",
+          "size_bytes": 628704696,
+          "sha256": "fa7c4d16bd663e2725f39959b0b00b5e61e78650bc60f405884d2b6a1e1afae8"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/model-00002-of-00006.safetensors",
+          "relative_path": "model-00002-of-00006.safetensors",
+          "size_bytes": 802704528,
+          "sha256": "8936b7c4281e29f43983ff08fe512c20a247605f04ecc064991d88f9b406f7b4"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/model-00003-of-00006.safetensors",
+          "relative_path": "model-00003-of-00006.safetensors",
+          "size_bytes": 801192896,
+          "sha256": "92137278c9ba441dc96a4535680b3442dc4a47e7efe44b95c19bf77b0ddcac2f"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/model-00004-of-00006.safetensors",
+          "relative_path": "model-00004-of-00006.safetensors",
+          "size_bytes": 780216768,
+          "sha256": "fad44260b3c606a7000d86a6aa783a05a278cafe369a0f278814c6efa00a3979"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/model-00005-of-00006.safetensors",
+          "relative_path": "model-00005-of-00006.safetensors",
+          "size_bytes": 780221336,
+          "sha256": "eb22eb7e518ccafcc198efe22a53bbc5a13695a51bb8f7c08299b68492352fa2"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/model-00006-of-00006.safetensors",
+          "relative_path": "model-00006-of-00006.safetensors",
+          "size_bytes": 283152320,
+          "sha256": "668707aa6614d69bdc9695878df564cb1b7a75d9e1d0ccb33a128f245a55ad0b"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/model.safetensors.index.json",
+          "relative_path": "model.safetensors.index.json",
+          "size_bytes": 66908,
+          "sha256": "6063ed8e3a68132e72aded90f1dc84e96eb3d4dbdddef184d13173b8f43b50c7"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/processor_config.json",
+          "relative_path": "processor_config.json",
+          "size_bytes": 487,
+          "sha256": "bc0b230081b44e629dd5b9045b78495615c1831b4b9f4cffe97bd37e82a6156a"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/tokenizer.json",
+          "relative_path": "tokenizer.json",
+          "size_bytes": 11429653,
+          "sha256": "fe1fad59be22a41ee293363fcf95fdedbc7c93f3b49270b1d2e18bd1399a7a05"
+        },
+        {
+          "url": "https://huggingface.co/jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame-hf/resolve/368788ce95dbd10fc47717442cd5bb63a0e00769/tokenizer_config.json",
+          "relative_path": "tokenizer_config.json",
+          "size_bytes": 998,
+          "sha256": "945e980986de2ca7768f3326bfdbb4fbea3406f972b8ae0be233089f2b253c11"
+        }
+      ]
+    },
+    {
+      "id": "asmr-qwen3.5-9b-zh-cn-q6",
+      "display_name": "ASMR-Qwen3.5-9B 日译简中 v0.2 Q6_K（12GB 推荐）",
+      "source": "https://huggingface.co/mmis1000/asmr-qwen3.5-9b-zh-cn-gguf-v0.2",
+      "version": "622bce3091604f86461e8cc95391cb755ea45715",
+      "license": "Apache-2.0",
+      "size_bytes": 7558901216,
+      "languages": [
+        "ja",
+        "zh-Hans"
+      ],
+      "recommended_vram_mb": 11000,
+      "runtime": "llama.cpp",
+      "task_type": "translation",
+      "storage_directory": "translation/gguf/asmr-qwen3.5-9b-zh-cn-q6",
+      "downloadable": true,
+      "download_mirrors": [
+        "https://hf-mirror.com/mmis1000/asmr-qwen3.5-9b-zh-cn-gguf-v0.2/resolve/622bce3091604f86461e8cc95391cb755ea45715"
+      ],
+      "recommendation": "日语 SRT → 简中；12GB 显存均衡质量与运行余量",
+      "description": "面向日语成人 ASMR 听写文本到简体中文的专项翻译模型，不识别音频。此处仅提供一档 Q6_K 量化，权重约 7.56GB（7.04GiB），为 12GB 显存保留字幕上下文和运行缓冲余量。字幕时间戳由软件保留，模型只负责逐条翻译正文。",
+      "note": "12GB 建议单模型运行、2048 上下文，不启用 MTP 或思考；实际显存还受桌面及其他 GPU 程序影响。未在本机实测此权重，作者专项评测规模有限，不能保证优于现用 Sakura。仅主动下载，不自动应用。",
+      "artifacts": [
+        {
+          "url": "https://huggingface.co/mmis1000/asmr-qwen3.5-9b-zh-cn-gguf-v0.2/resolve/622bce3091604f86461e8cc95391cb755ea45715/asmr-qwen3.5-9b-zh-cn-gguf-v0.2-q6_k.gguf",
+          "relative_path": "asmr-qwen3.5-9b-zh-cn-gguf-v0.2-q6_k.gguf",
+          "size_bytes": 7558901216,
+          "sha256": "8d0703605d7614084b9a1ff4c5fc43219678d68263655f20ec32bd851a0f8ee1"
+        }
+      ]
+    },
+    {
+      "id": "asmr-qwen3.5-9b-zh-cn-q8",
+      "display_name": "ASMR-Qwen3.5-9B 日译简中 v0.2 Q8_0（12GB 质量优先）",
+      "source": "https://huggingface.co/mmis1000/asmr-qwen3.5-9b-zh-cn-gguf-v0.2",
+      "version": "622bce3091604f86461e8cc95391cb755ea45715",
+      "license": "Apache-2.0",
+      "size_bytes": 9786060256,
+      "languages": [
+        "ja",
+        "zh-Hans"
+      ],
+      "recommended_vram_mb": 12288,
+      "runtime": "llama.cpp",
+      "task_type": "translation",
+      "storage_directory": "translation/gguf/asmr-qwen3.5-9b-zh-cn-q8",
+      "downloadable": true,
+      "download_mirrors": [
+        "https://hf-mirror.com/mmis1000/asmr-qwen3.5-9b-zh-cn-gguf-v0.2/resolve/622bce3091604f86461e8cc95391cb755ea45715"
+      ],
+      "recommendation": "日语 SRT → 简中；12GB 显存质量优先，独立于识别模型",
+      "description": "面向日语成人 ASMR 听写文本到简体中文的专项翻译模型，不识别音频。此处仅提供一档 Q8_0 高精度量化，权重约 9.79GB（9.11GiB），用于在 12GB 显存上优先保留翻译质量。字幕时间戳由软件保留，模型只负责逐条翻译正文。",
+      "note": "Q8_0 权重约 9.79GB（9.11GiB），12GB 显存运行余量较紧；请先释放其他 GPU 任务，使用 2048 上下文。实际占用包含缓存和缓冲，可能需要部分 CPU 卸载。未做本机实测，不保证满显存运行。仅主动下载，不自动应用。",
+      "artifacts": [
+        {
+          "url": "https://huggingface.co/mmis1000/asmr-qwen3.5-9b-zh-cn-gguf-v0.2/resolve/622bce3091604f86461e8cc95391cb755ea45715/asmr-qwen3.5-9b-zh-cn-gguf-v0.2-q8_0.gguf",
+          "relative_path": "asmr-qwen3.5-9b-zh-cn-gguf-v0.2-q8_0.gguf",
+          "size_bytes": 9786060256,
+          "sha256": "b5b35220793da566494e3ae6971a6713dbca7af996ec557e2e98e73391e87192"
+        }
+      ]
     }
   ]
 }

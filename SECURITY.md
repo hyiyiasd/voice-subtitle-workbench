@@ -6,3 +6,4 @@
 
 官方构建只通过 GitHub Releases 发布。下载后应验证 SHA-256。未签名首版可能触发 SmartScreen，这不等同于文件已通过完整性校验。
 
+GPT-SoVITS 的 PyTorch 权重会在本机反序列化，必须只选择可信来源的 `.pth` 和 `.ckpt`。配音 API 仅允许绑定 `127.0.0.1`，不得把它暴露到局域网或公网。

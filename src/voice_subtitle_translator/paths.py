@@ -26,12 +26,18 @@ class AppPaths:
         if getattr(sys, "frozen", False):
             root = Path(sys.executable).resolve().parent
             data = root / "data"
+            # Keep CUDA DLLs outside the PyInstaller application directory.
+            # Otherwise the Windows loader can pick them up while importing
+            # Qt, before the GUI has had a chance to isolate worker libraries.
+            gpu_runtime = root.parent / f"{root.name}-gpu-runtime"
         elif value := os.environ.get("VST_DEV_ROOT"):
             root = Path(value).resolve()
             data = Path(os.environ.get("VST_DATA_ROOT", root / ".local")).resolve()
+            gpu_runtime = data / "gpu-runtime"
         else:
             root = Path(__file__).resolve().parents[2]
             data = root / ".local"
+            gpu_runtime = data / "gpu-runtime"
         return cls(
             root=root,
             data=data,
@@ -40,7 +46,7 @@ class AppPaths:
             cache=data / "cache",
             logs=data / "logs",
             temp=data / "temp",
-            gpu_runtime=data / "gpu-runtime",
+            gpu_runtime=gpu_runtime,
         )
 
     def ensure(self) -> None:
@@ -53,6 +59,15 @@ class AppPaths:
             self.temp,
             self.gpu_runtime,
             self.data / "state",
+            self.data / "dubbing-drafts",
+            self.models / "translation" / "gguf",
+            self.data / "runtime" / "llama.cpp",
+            self.data / "runtime" / "qwen3-asr",
+            self.data / "runtime" / "index-tts",
+            self.models / "tts" / "IndexTTS-2.5",
+            self.models / "separation",
+            self.data / "voices",
+            self.cache / "dubbing",
             self.data / "subtitles" / "原文",
             self.data / "subtitles" / "中文",
             self.data / "subtitles" / "译文",
@@ -89,6 +104,7 @@ def configure_library_environment(paths: AppPaths, *, offline: bool = False) -> 
     for key, value in cache_values.items():
         os.environ[key] = str(value)
     os.environ["VST_DATA_ROOT"] = str(paths.data)
+    os.environ["VST_GPU_RUNTIME_ROOT"] = str(paths.gpu_runtime)
     if offline:
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"

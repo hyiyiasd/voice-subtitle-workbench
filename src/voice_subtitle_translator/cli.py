@@ -25,7 +25,9 @@ from .transcription import TranscriptionService
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="voice-subtitle-translator", description="语音转字幕")
+    parser = argparse.ArgumentParser(
+        prog="voice-subtitle-translator", description="Voice Subtitle Workbench"
+    )
     parser.add_argument("--version", action="version", version=__version__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--translate", action="store_true", help="本次调用启用翻译")

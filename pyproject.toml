@@ -19,6 +19,7 @@ dependencies = [
   "onnxruntime>=1.20,<2",
   "pyside6-addons>=6.8,<7",
   "PySide6-Essentials>=6.8,<7",
+  "py7zr>=0.22,<1",
   "sherpa-onnx>=1.12,<2",
 ]
 

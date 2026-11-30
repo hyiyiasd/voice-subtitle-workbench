@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢参与“语音转字幕”。提交代码前请：
+感谢参与 Voice Subtitle Workbench。提交代码前请：
 
 1. 从议题开始说明问题和预期行为。
 2. 运行 `scripts\bootstrap.ps1` 建立工作区内环境。

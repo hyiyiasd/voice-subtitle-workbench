@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from voice_subtitle_translator.domain import ProjectSettings, Segment
-from voice_subtitle_translator.media import SpeechRange
+from voice_subtitle_translator.media import SpeechRange, merge_speech_ranges
 from voice_subtitle_translator.model_manager import (
     ModelIntegrityError,
     ModelManager,
@@ -170,7 +170,31 @@ def test_bundled_manifest_has_descriptions_and_consistent_sizes(tmp_path: Path) 
     assert not nemo.artifacts
 
 
-def test_transcription_saves_batch_and_removes_chunk(tmp_path: Path, monkeypatch) -> None:
+def test_asmr_catalog_separates_asr_and_translation_and_pins_downloads(tmp_path: Path) -> None:
+    manager = ModelManager(_paths(tmp_path), Path(__file__).parents[1] / "models/manifest.json")
+    assert manager.is_runnable_asr("anime-whisper-ct2-fp16")
+    assert manager.is_runnable_asr("qwen3-asr-ja-anime")
+    for model_id in (
+        "anime-whisper-ct2-fp16", "qwen3-asr-ja-anime",
+        "asmr-qwen3.5-9b-zh-cn-q6", "asmr-qwen3.5-9b-zh-cn-q8",
+    ):
+        model = manager.models[model_id]
+        assert model.downloadable
+        assert not manager.is_installed(model_id)
+        assert len(model.descriptor.version) == 40
+        assert model.descriptor.size_bytes == sum(a.size_bytes for a in model.artifacts)
+        assert all(len(a.sha256) == 64 for a in model.artifacts)
+        if model.task_type == "translation":
+            assert not manager.is_runnable_asr(model_id)
+            path = manager.translation_model_path(model_id)
+            assert path is not None
+            assert path.is_relative_to(manager.paths.models / "translation/gguf")
+    assert manager.models["asmr-qwen3.5-9b-zh-cn-q6"].descriptor.size_bytes == 7558901216
+    assert manager.models["asmr-qwen3.5-9b-zh-cn-q8"].descriptor.size_bytes == 9786060256
+
+
+@pytest.mark.parametrize("model_id", ["reazonspeech-k2-ja", "qwen3-asr-ja-anime"])
+def test_transcription_saves_batch_and_removes_chunk(tmp_path: Path, monkeypatch, model_id) -> None:
     paths = _paths(tmp_path)
     project_path = tmp_path / "sample.vstproj"
     media = tmp_path / "sample.media"
@@ -181,7 +205,7 @@ def test_transcription_saves_batch_and_removes_chunk(tmp_path: Path, monkeypatch
 
     class FakeManager:
         def verify(self, model_id: str) -> None:
-            assert model_id in {"silero-vad-v6", "reazonspeech-k2-ja"}
+            assert model_id in {"silero-vad-v6", "reazonspeech-k2-ja", "qwen3-asr-ja-anime"}
 
         def model_path(self, model_id: str) -> Path:
             value = paths.models / model_id
@@ -209,9 +233,16 @@ def test_transcription_saves_batch_and_removes_chunk(tmp_path: Path, monkeypatch
                 assert Path(params["wav_path"]).is_file()
                 return {"ranges": [{"start_ms": 100, "end_ms": 800}]}
             assert method == "asr.transcribe"
+            assert params["provider"] == (
+                "qwen3-asr" if model_id == "qwen3-asr-ja-anime" else "reazonspeech-k2"
+            )
             assert self.index == 1
             assert Path(params["chunk"]["path"]).is_file()
             return {
+                "alignment": "ctc-frame",
+                "frame_events": [{"label": "speech", "start_ms": 100,
+                                  "end_ms": 800, "confidence": 0.95}],
+                "split_retries": 1,
                 "candidates": [
                     {
                         "start_ms": 100,
@@ -228,6 +259,22 @@ def test_transcription_saves_batch_and_removes_chunk(tmp_path: Path, monkeypatch
 
     monkeypatch.setattr("voice_subtitle_translator.transcription.normalize_audio", fake_normalize)
     monkeypatch.setattr("voice_subtitle_translator.transcription.WorkerClient", FakeWorker)
+    seen_limits = []
+
+    def merge_with_limit(ranges, *, max_duration_ms):
+        seen_limits.append(max_duration_ms)
+        return merge_speech_ranges(ranges, max_duration_ms=max_duration_ms)
+
+    monkeypatch.setattr(
+        "voice_subtitle_translator.transcription.merge_speech_ranges", merge_with_limit
+    )
+    monkeypatch.setattr(
+        "voice_subtitle_translator.transcription.Qwen3ASRRuntime.is_ready", lambda self: True
+    )
+    monkeypatch.setattr(
+        "voice_subtitle_translator.transcription.Qwen3ASRRuntime.worker",
+        lambda self: FakeWorker(cwd=paths.root),
+    )
 
     with Project.create(project_path, ProjectSettings()) as project:
         project.set_media(media)
@@ -244,12 +291,21 @@ def test_transcription_saves_batch_and_removes_chunk(tmp_path: Path, monkeypatch
             model_manager=FakeManager(),  # type: ignore[arg-type]
             ffmpeg_path=ffmpeg,
         ).run(
-            model_id="reazonspeech-k2-ja",
+            model_id=model_id,
             on_progress=lambda stage, done, total: progress.append((stage, done, total)),
         )
         assert project.task(task_id)["status"] == "completed"
         assert project.task(task_id)["completed_batches"] == 1
+        batch = project.connection.execute(
+            "SELECT result_json FROM task_batches WHERE task_id=?", (task_id,),
+        ).fetchone()
+        stored = json.loads(batch[0])
+        assert stored["alignment"] == "ctc-frame"
+        assert stored["frame_events"][0]["start_ms"] == 100
+        assert stored["split_retries"] == 1
+        assert stored["alignment_version"] == (2 if model_id == "qwen3-asr-ja-anime" else None)
         assert [item.source_text for item in project.list_segments()] == ["テスト"]
         assert progress[-1] == ("识别完成", 100, 100)
         assert any("语音检测完成" in stage for stage, _done, _total in progress)
     assert not list(paths.temp.glob(f"{task_id}-*.wav"))
+    assert seen_limits == [12_000 if model_id == "qwen3-asr-ja-anime" else 25_000]

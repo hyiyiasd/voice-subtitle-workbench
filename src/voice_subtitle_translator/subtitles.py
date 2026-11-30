@@ -30,6 +30,10 @@ class InvalidSubtitleError(ValueError):
     pass
 
 
+class LocalTranslationMismatchError(ValueError):
+    pass
+
+
 _SRT_TIME_RE = re.compile(
     r"^(\d{1,3}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*"
     r"(\d{1,3}):(\d{2}):(\d{2})[,.](\d{3})(?:\s+.*)?$"
@@ -68,6 +72,32 @@ def parse_srt(path: str | Path, *, language: str = "auto") -> list[Segment]:
             )
         )
     return segments
+
+
+def validate_local_translation(
+    source_segments: list[Segment], translated_segments: list[Segment]
+) -> list[str]:
+    """Validate a manually translated SRT against the source timeline."""
+    if len(source_segments) != len(translated_segments):
+        raise LocalTranslationMismatchError(
+            "本地中文 SRT 条数与原文不一致："
+            f"原文 {len(source_segments)} 条，中文 {len(translated_segments)} 条。"
+        )
+    translations: list[str] = []
+    for index, (source, translated) in enumerate(
+        zip(source_segments, translated_segments, strict=True), 1
+    ):
+        if (source.start_ms, source.end_ms) != (translated.start_ms, translated.end_ms):
+            raise LocalTranslationMismatchError(
+                f"本地中文 SRT 第 {index} 条时间轴与原文不一致："
+                f"原文 {source.start_ms}-{source.end_ms} ms，"
+                f"中文 {translated.start_ms}-{translated.end_ms} ms。"
+            )
+        text = translated.source_text.strip()
+        if not text:
+            raise LocalTranslationMismatchError(f"本地中文 SRT 第 {index} 条译文为空。")
+        translations.append(text)
+    return translations
 
 
 def _parts_to_milliseconds(hours: int, minutes: int, seconds: int, millis: int) -> int:

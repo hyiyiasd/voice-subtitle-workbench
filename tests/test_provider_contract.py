@@ -5,12 +5,13 @@ import json
 import httpx
 import pytest
 
-from voice_subtitle_translator.domain import TranslationItem
+from voice_subtitle_translator.domain import TranslationItem, TranslationResult
 from voice_subtitle_translator.providers.openai_compatible import (
     OfflineModeError,
     OpenAICompatibleProvider,
     ProviderConfig,
     ProviderRequestError,
+    ProviderTransientError,
 )
 
 
@@ -96,6 +97,76 @@ def test_interface_test_returns_plain_model_output() -> None:
     assert provider.test_connection(text="你好", model="mock") == "测试成功"
 
 
+def test_local_gguf_accepts_plain_translation_and_binds_known_id() -> None:
+    captured: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.update(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "译文：早上好。"}}]},
+        )
+
+    client = httpx.Client(
+        base_url="http://127.0.0.1:8080/v1",
+        transport=httpx.MockTransport(handler),
+    )
+    provider = OpenAICompatibleProvider(
+        ProviderConfig(id="local-gguf", base_url="http://127.0.0.1:8080/v1"),
+        client=client,
+    )
+
+    result = provider.translate(
+        [TranslationItem("stable-id", "おはようございます。")],
+        target_language="zh-Hans",
+        model="Sakura-14B",
+    )
+
+    assert result == [TranslationResult("stable-id", "早上好。")]
+    assert captured["temperature"] == 0.1
+    assert captured["top_p"] == 0.3
+    assert "不要输出 JSON" in captured["messages"][0]["content"]
+
+
+def test_asmr_gguf_uses_single_id_json_and_keeps_application_ids() -> None:
+    requests = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        requests.append(body)
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(
+            [{"ids": [1], "text": "欢迎回来。", "start": 0, "end": 1}]
+        )}}]})
+
+    client = httpx.Client(base_url="http://127.0.0.1:8080/v1",
+                         transport=httpx.MockTransport(handler))
+    provider = OpenAICompatibleProvider(ProviderConfig(id="local-gguf"), client=client)
+    result = provider.translate(
+        [TranslationItem("original-id", "おかえりなさい")], target_language="zh-Hans",
+        model="asmr-qwen3.5-9b-zh-cn-gguf-v0.2-q8_0",
+        style_instruction="保持自然口语", glossary=[("先生", "老师")],
+    )
+    assert result == [TranslationResult("original-id", "欢迎回来。")]
+    assert requests[0]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert requests[0]["response_format"]["json_schema"]["schema"]["maxItems"] == 1
+    assert "保持自然口语" in requests[0]["messages"][0]["content"]
+
+
+def test_asmr_gguf_rejects_merged_subtitles() -> None:
+    client = httpx.Client(
+        base_url="http://127.0.0.1:8080/v1",
+        transport=httpx.MockTransport(lambda request: httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(
+                [{"ids": [1, 2], "text": "合并译文"}]
+            )}}]},
+        )),
+    )
+    provider = OpenAICompatibleProvider(ProviderConfig(id="local-gguf"), client=client)
+    with pytest.raises(ProviderRequestError, match="拒绝合并"):
+        provider.translate([TranslationItem("a", "こんにちは")], target_language="zh-Hans",
+                           model="asmr-qwen3.5-9b-zh-cn-gguf-v0.2-q6_k")
+
+
 def test_provider_http_error_includes_safe_response_body() -> None:
     client = httpx.Client(
         base_url="https://provider.invalid/v1",
@@ -107,6 +178,52 @@ def test_provider_http_error_includes_safe_response_body() -> None:
         ProviderConfig(base_url="https://provider.invalid/v1"), client=client
     )
     with pytest.raises(ProviderRequestError, match=r"(?s)HTTP 401.*invalid key"):
+        provider.test_connection(text="你好", model="mock")
+
+
+def test_rate_limit_and_server_failures_are_retryable() -> None:
+    for status_code in (408, 429, 500, 503):
+        client = httpx.Client(
+            base_url="https://provider.invalid/v1",
+            transport=httpx.MockTransport(
+                lambda request, code=status_code: httpx.Response(code, request=request)
+            ),
+        )
+        provider = OpenAICompatibleProvider(
+            ProviderConfig(base_url="https://provider.invalid/v1"), client=client
+        )
+        with pytest.raises(ProviderTransientError) as error:
+            provider.test_connection(text="你好", model="mock")
+        assert error.value.status_code == status_code
+
+
+def test_authentication_failure_is_permanent() -> None:
+    client = httpx.Client(
+        base_url="https://provider.invalid/v1",
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(401, request=request)
+        ),
+    )
+    provider = OpenAICompatibleProvider(
+        ProviderConfig(base_url="https://provider.invalid/v1"), client=client
+    )
+    with pytest.raises(ProviderRequestError) as error:
+        provider.test_connection(text="你好", model="mock")
+    assert type(error.value) is ProviderRequestError
+    assert error.value.status_code == 401
+
+
+def test_timeout_is_retryable() -> None:
+    def timeout(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow", request=request)
+
+    client = httpx.Client(
+        base_url="https://provider.invalid/v1", transport=httpx.MockTransport(timeout)
+    )
+    provider = OpenAICompatibleProvider(
+        ProviderConfig(base_url="https://provider.invalid/v1"), client=client
+    )
+    with pytest.raises(ProviderTransientError, match="120 秒"):
         provider.test_connection(text="你好", model="mock")
 
 

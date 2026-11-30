@@ -11,6 +11,7 @@ from .model_manager import ModelManager
 from .paths import AppPaths
 from .project import Project, quick_file_fingerprint
 from .quality import apply_quality_flags
+from .qwen3_runtime import Qwen3ASRRuntime
 from .worker_client import WorkerClient
 
 
@@ -51,6 +52,12 @@ class TranscriptionService:
                 on_progress(stage, completed, 100)
 
         check_stop()
+        is_qwen = model_id == "qwen3-asr-ja-anime"
+        if is_qwen and not Qwen3ASRRuntime(self.paths).is_ready():
+            raise RuntimeError(
+                "Qwen3-ASR 权重已保留，但独立运行环境尚未安装。"
+                "请运行 scripts/install_qwen3_asr.ps1 后重试。"
+            )
         media = self.project.resolve_media()
         if media is None:
             raise FileNotFoundError("项目没有可用的媒体文件，请先重新定位媒体。")
@@ -88,7 +95,8 @@ class TranscriptionService:
                 on_worker_change(None)
         check_stop()
         ranges = merge_speech_ranges(
-            [SpeechRange(**value) for value in vad_result["ranges"]]
+            [SpeechRange(**value) for value in vad_result["ranges"]],
+            max_duration_ms=12_000 if is_qwen else 25_000,
         )
         report(f"语音检测完成：{len(ranges)} 个片段", 20)
         task_id = self.project.create_task(
@@ -97,15 +105,21 @@ class TranscriptionService:
             payload={"media": str(media), "model_id": model_id},
         )
         self.project.set_task_status(task_id, TaskStatus.RUNNING)
-        provider_type = (
-            "reazonspeech-k2" if model_id.startswith("reazonspeech") else "faster-whisper"
-        )
+        provider_type = ("qwen3-asr" if is_qwen else
+                         "reazonspeech-k2" if model_id.startswith("reazonspeech")
+                         else "faster-whisper")
         language = "ja-en" if model_id.endswith("ja-en") else settings.source_language
         selected_compute_type = compute_type or (
             "int8_float16" if device == "cuda" else "int8"
         )
         try:
-            with WorkerClient(cwd=self.paths.root) as worker:
+            if is_qwen:
+                report(f"正在加载 Qwen3-ASR 独立推理环境（{device}）", 20)
+            worker_client = (
+                Qwen3ASRRuntime(self.paths).worker() if is_qwen
+                else WorkerClient(cwd=self.paths.root)
+            )
+            with worker_client as worker:
                 if on_worker_change:
                     on_worker_change(worker)
                 for index, speech_range in enumerate(ranges):
@@ -140,6 +154,8 @@ class TranscriptionService:
                             },
                         )
                         check_stop()
+                        for warning in response.get("warnings", []):
+                            report(str(warning), recognition_progress)
                     finally:
                         chunk_path.unlink(missing_ok=True)
                     candidates = [
@@ -161,7 +177,12 @@ class TranscriptionService:
                     self.project.complete_batch(
                         task_id,
                         index,
-                        {"segment_ids": [segment.id for segment in created]},
+                        {"segment_ids": [segment.id for segment in created],
+                         "warnings": response.get("warnings", []),
+                         "split_retries": response.get("split_retries", 0),
+                         "alignment": response.get("alignment"),
+                         "alignment_version": 2 if is_qwen else None,
+                         "frame_events": response.get("frame_events", [])},
                     )
                     report(
                         f"已识别片段 {index + 1}/{len(ranges)}",

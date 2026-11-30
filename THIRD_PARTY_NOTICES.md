@@ -16,5 +16,12 @@
 | PyAV | 媒体音轨解码回退 | BSD-3-Clause；其二进制依赖仍须按实际 wheel 审计 |
 | CTranslate2 | 推理 | MIT |
 | Silero VAD | VAD | MIT |
+| Anime Whisper / 社区 CT2 转换 | 可选日语音声 ASR | MIT；权重不随程序分发，按固定模型卡及上游数据条款使用 |
+| Qwen3-ASR 日语 Anime/Galgame 微调及 CTC 对齐头 | 可选日语 ASR 与字符时间轴 | 模型卡标注 Apache-2.0，另需遵守上游数据授权；CTC 网络结构参考作者模型卡，权重不随程序分发 |
+| PyTorch / Transformers / SoundFile | Qwen3-ASR 独立推理环境 | BSD-style / Apache-2.0 / BSD-3-Clause；CUDA 二进制另需遵守 NVIDIA 组件条款；不进入主程序 ZIP |
+| ASMR-Qwen3.5-9B 简中 | 可选本地字幕翻译 | 模型卡标注 Apache-2.0；权重不随程序分发 |
+| IndexTTS-2.5 | 目标音色/原声情绪双参考语音合成 | Bilibili IndexTTS 代码与模型许可证；附属模型按各自模型卡授权 |
+| Demucs | GPU 人声与背景声分离 | MIT |
+| py7zr | 固定运行包解压 | LGPL-2.1-or-later |
 
 发布工作流必须从锁文件和供应清单生成 SBOM，并把各许可证全文复制到产物的 `licenses` 目录。

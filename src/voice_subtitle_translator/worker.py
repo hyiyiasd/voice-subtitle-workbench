@@ -8,10 +8,13 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from . import worker_gpu
 from .asr import FasterWhisperProvider, ReazonSpeechProvider
 from .domain import AudioChunk
 from .ipc import PROTOCOL_PREFIX, decode_message, encode_message
 from .vad import SileroVAD
+
+_GPU_DLL_DIRECTORY = worker_gpu.GPU_DLL_DIRECTORY
 
 
 def _ping(params: dict[str, Any]) -> dict[str, Any]:

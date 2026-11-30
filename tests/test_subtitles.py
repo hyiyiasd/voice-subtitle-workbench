@@ -7,12 +7,14 @@ from voice_subtitle_translator.domain import Segment
 from voice_subtitle_translator.subtitles import (
     ExportContent,
     ExportFormat,
+    LocalTranslationMismatchError,
     TranslationUnavailableError,
     export_subtitles,
     parse_srt,
     render_ass,
     render_srt,
     render_vtt,
+    validate_local_translation,
 )
 
 
@@ -29,6 +31,24 @@ def _segments() -> list[Segment]:
         ),
         Segment(id="stable-b", order_key=1, start_ms=4_000, end_ms=5_500, source_text="世界"),
     ]
+
+
+def test_local_translation_requires_matching_count_and_timeline() -> None:
+    source = [
+        Segment(order_key=0, start_ms=0, end_ms=1_000, source_text="こんにちは"),
+        Segment(order_key=1, start_ms=1_200, end_ms=2_000, source_text="世界"),
+    ]
+    translated = [
+        Segment(order_key=0, start_ms=0, end_ms=1_000, source_text="你好"),
+        Segment(order_key=1, start_ms=1_200, end_ms=2_000, source_text="世界"),
+    ]
+    assert validate_local_translation(source, translated) == ["你好", "世界"]
+
+    with pytest.raises(LocalTranslationMismatchError, match="条数"):
+        validate_local_translation(source, translated[:1])
+    translated[1].start_ms = 1_201
+    with pytest.raises(LocalTranslationMismatchError, match="第 2 条时间轴"):
+        validate_local_translation(source, translated)
 
 
 def test_srt_has_stable_sequence_and_timestamp() -> None:
@@ -66,6 +86,35 @@ def test_translation_export_is_disabled_when_any_translation_missing(tmp_path: P
             output_format=ExportFormat.SRT,
             content=ExportContent.TRANSLATION,
         )
+
+
+def test_chinese_srt_replaces_only_text_and_keeps_original_timestamps(
+    tmp_path: Path,
+) -> None:
+    segments = _segments()
+    segments[1].translated_text = "世界"
+    segments[1].translation_source_revision = segments[1].source_revision
+    original = tmp_path / "原文.srt"
+    chinese = tmp_path / "中文.srt"
+    export_subtitles(
+        segments, original, output_format=ExportFormat.SRT, content=ExportContent.SOURCE
+    )
+    original_before = original.read_bytes()
+
+    export_subtitles(
+        segments,
+        chinese,
+        output_format=ExportFormat.SRT,
+        content=ExportContent.TRANSLATION,
+    )
+
+    assert original.read_bytes() == original_before
+    source = parse_srt(original)
+    translated = parse_srt(chinese)
+    assert [(item.start_ms, item.end_ms) for item in translated] == [
+        (item.start_ms, item.end_ms) for item in source
+    ]
+    assert [item.source_text for item in translated] == ["你好", "世界"]
 
 
 def test_json_source_export_does_not_add_translation(tmp_path: Path) -> None:
